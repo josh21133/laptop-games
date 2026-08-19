@@ -1,0 +1,671 @@
+<title>The Games Shelf</title>
+<style>
+  :root {
+    --bg:        #F6F2E9;
+    --panel:     #FBF9F3;
+    --card:      #FFFFFF;
+    --ink:       #1B2620;
+    --ink-soft:  #55625A;
+    --ink-faint: #8A968E;
+    --line:      #E3DCCB;
+    --line-soft: #EDE7D8;
+    --accent:    #1B7A52;
+    --accent-ink:#0F5236;
+    --accent-wash:#E4EFE7;
+    --light:     #3F8F5C;
+    --medium:    #B58A2E;
+    --heavy:     #BC553C;
+    --shadow:    12px 14px 34px rgba(24,40,32,.09);
+    --focus:     #1B7A52;
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --bg:        #121915;
+      --panel:     #182019;
+      --card:      #1D2721;
+      --ink:       #ECEFE7;
+      --ink-soft:  #A7B3A8;
+      --ink-faint: #6E7C71;
+      --line:      #2C3830;
+      --line-soft: #232E27;
+      --accent:    #4FB584;
+      --accent-ink:#8FD8B4;
+      --accent-wash:#1E3329;
+      --light:     #5DBE82;
+      --medium:    #D9B559;
+      --heavy:     #E07E64;
+      --shadow:    12px 16px 40px rgba(0,0,0,.4);
+      --focus:     #4FB584;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:        #121915;
+    --panel:     #182019;
+    --card:      #1D2721;
+    --ink:       #ECEFE7;
+    --ink-soft:  #A7B3A8;
+    --ink-faint: #6E7C71;
+    --line:      #2C3830;
+    --line-soft: #232E27;
+    --accent:    #4FB584;
+    --accent-ink:#8FD8B4;
+    --accent-wash:#1E3329;
+    --light:     #5DBE82;
+    --medium:    #D9B559;
+    --heavy:     #E07E64;
+    --shadow:    12px 16px 40px rgba(0,0,0,.4);
+    --focus:     #4FB584;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    font-size: 15px;
+  }
+  h1, h2, h3 { margin: 0; }
+
+  /* ---------- shell ---------- */
+  .masthead {
+    padding: 26px 34px 22px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .brand .dice { font-size: 30px; line-height: 1; transform: translateY(2px); }
+  .brand h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: clamp(26px, 3.4vw, 40px);
+    letter-spacing: -0.02em;
+    line-height: 0.98;
+  }
+  .brand .sub {
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+  .masthead .meta {
+    text-align: right;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .theme-toggle {
+    margin-top: 8px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: .02em;
+  }
+  .theme-toggle:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    align-items: start;
+    gap: 0;
+  }
+
+  /* ---------- filter rail ---------- */
+  .rail {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: 22px 22px 60px;
+    border-right: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .rail::-webkit-scrollbar { width: 9px; }
+  .rail::-webkit-scrollbar-thumb { background: var(--line); border-radius: 9px; }
+
+  .fgroup { padding: 16px 0; border-bottom: 1px solid var(--line-soft); }
+  .fgroup:first-child { padding-top: 4px; }
+  .flabel {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .flabel .val {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    color: var(--accent-ink);
+    letter-spacing: 0;
+    font-size: 12px;
+  }
+
+  .search-wrap { position: relative; }
+  .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-faint); }
+  input[type="search"] {
+    width: 100%;
+    padding: 10px 12px 10px 34px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  input[type="search"]::placeholder { color: var(--ink-faint); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .12s, border-color .12s, color .12s;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent-ink); }
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  :root[data-theme="dark"] .chip[aria-pressed="true"],
+  :root:not([data-theme="light"]) .chip[aria-pressed="true"] { color: #0F1A14; }
+  .chip.w-light[aria-pressed="true"]  { background: var(--light);  border-color: var(--light); }
+  .chip.w-medium[aria-pressed="true"] { background: var(--medium); border-color: var(--medium); }
+  .chip.w-heavy[aria-pressed="true"]  { background: var(--heavy);  border-color: var(--heavy); }
+
+  .slider-row { display: flex; align-items: center; gap: 11px; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 4px;
+    background: var(--line); outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 17px; height: 17px; border-radius: 50%;
+    background: var(--accent); cursor: pointer;
+    border: 3px solid var(--panel); box-shadow: 0 0 0 1px var(--accent);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 17px; height: 17px; border-radius: 50%;
+    background: var(--accent); cursor: pointer; border: 3px solid var(--panel);
+  }
+
+  select {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .reset {
+    margin-top: 18px;
+    width: 100%;
+    padding: 10px;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .reset:hover { border-color: var(--heavy); color: var(--heavy); }
+
+  /* ---------- results ---------- */
+  .results { padding: 22px 34px 70px; min-width: 0; }
+  .results-bar {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .count {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .count b { color: var(--accent-ink); }
+  .active-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  .tag {
+    font-size: 11.5px; font-weight: 600;
+    background: var(--accent-wash); color: var(--accent-ink);
+    border-radius: 999px; padding: 3px 9px 3px 11px;
+    display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer;
+  }
+  .tag span { font-size: 13px; line-height: 1; opacity: .7; }
+  .tag:hover { filter: brightness(.96); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
+    gap: 16px;
+  }
+  .game {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 17px 15px;
+    display: flex; flex-direction: column;
+    box-shadow: var(--shadow);
+    transition: transform .12s ease, border-color .12s;
+  }
+  .game:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .game-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .game h3 {
+    font-family: Georgia, serif;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .year { font-family: ui-monospace, monospace; font-size: 12px; color: var(--ink-faint); flex-shrink: 0; padding-top: 3px; }
+  .rating {
+    display: inline-flex; align-items: baseline; gap: 3px;
+    margin-top: 9px;
+    font-family: ui-monospace, monospace;
+    font-weight: 600;
+  }
+  .rating b { font-size: 19px; color: var(--accent-ink); }
+  .rating small { font-size: 11px; color: var(--ink-faint); font-weight: 400; }
+  .stars { color: var(--medium); letter-spacing: 1px; font-size: 12px; margin-left: 4px; }
+
+  .weight-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px; margin-top: 11px; align-self: flex-start;
+  }
+  .weight-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .w-light  { background: color-mix(in srgb, var(--light) 16%, transparent);  color: var(--light); }
+  .w-medium { background: color-mix(in srgb, var(--medium) 18%, transparent); color: var(--medium); }
+  .w-heavy  { background: color-mix(in srgb, var(--heavy) 16%, transparent);  color: var(--heavy); }
+  .w-light .dot  { background: var(--light); }
+  .w-medium .dot { background: var(--medium); }
+  .w-heavy .dot  { background: var(--heavy); }
+
+  .specs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px;
+    margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line-soft);
+  }
+  .spec { display: flex; flex-direction: column; }
+  .spec .k { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faint); }
+  .spec .v { font-family: ui-monospace, monospace; font-size: 13.5px; font-weight: 600; margin-top: 1px; }
+
+  .cats { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 13px; }
+  .cat {
+    font-size: 11px; font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    border-radius: 6px; padding: 2px 7px;
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 70px 20px;
+    color: var(--ink-soft);
+  }
+  .empty .big { font-family: Georgia, serif; font-size: 22px; color: var(--ink); margin-bottom: 6px; }
+
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    .rail { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--line); }
+    .results { padding: 20px; }
+    .masthead { padding: 20px; }
+  }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+</style>
+
+<header class="masthead">
+  <div class="brand">
+    <span class="dice">&#127922;</span>
+    <div>
+      <h1>The Games Shelf</h1>
+      <div class="sub">a filterable directory of the modern tabletop</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div id="totalLine">30 games catalogued</div>
+    <button class="theme-toggle" id="themeToggle">Toggle theme</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="rail">
+    <div class="fgroup">
+      <div class="flabel">Search</div>
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <input type="search" id="q" placeholder="Title, category, mechanic…" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">Player count <span class="val" id="playersVal">Any</span></div>
+      <div class="chips" id="players"></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">Play time</div>
+      <div class="chips" id="time"></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">Complexity</div>
+      <div class="chips" id="weight"></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">Ages <span class="val" id="ageVal">Any</span></div>
+      <div class="slider-row">
+        <input type="range" id="age" min="6" max="14" step="1" value="6">
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">Published since <span class="val" id="yearVal">Any</span></div>
+      <div class="slider-row">
+        <input type="range" id="year" min="1995" max="2021" step="1" value="1995">
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">Min. rating <span class="val" id="ratingVal">Any</span></div>
+      <div class="slider-row">
+        <input type="range" id="rating" min="6.5" max="8.5" step="0.1" value="6.5">
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">Category</div>
+      <div class="chips" id="category"></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">Mechanic</div>
+      <div class="chips" id="mechanic"></div>
+    </div>
+
+    <div class="fgroup" style="border-bottom:none;">
+      <div class="flabel">Sort by</div>
+      <select id="sort">
+        <option value="rating">Rating — high to low</option>
+        <option value="name">Name — A to Z</option>
+        <option value="year-new">Newest first</option>
+        <option value="year-old">Oldest first</option>
+        <option value="time-asc">Play time — shortest</option>
+        <option value="weight-asc">Complexity — lightest</option>
+      </select>
+      <button class="reset" id="reset">Clear all filters</button>
+    </div>
+  </aside>
+
+  <main class="results">
+    <div class="results-bar">
+      <div class="count"><b id="shown">30</b> games</div>
+      <div class="active-tags" id="activeTags"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<script>
+const GAMES = [
+  {name:"Catan", players:[3,4], time:90, weight:2.3, age:10, year:1995, rating:7.1, cats:["Family","Strategy"], mechs:["Dice Rolling","Trading","Network Building"]},
+  {name:"Ticket to Ride", players:[2,5], time:60, weight:1.8, age:8, year:2004, rating:7.4, cats:["Family"], mechs:["Set Collection","Route Building","Drafting"]},
+  {name:"Pandemic", players:[2,4], time:45, weight:2.4, age:8, year:2008, rating:7.6, cats:["Cooperative","Family"], mechs:["Hand Management","Point-to-Point"]},
+  {name:"Carcassonne", players:[2,5], time:40, weight:1.9, age:7, year:2000, rating:7.4, cats:["Family","Abstract"], mechs:["Tile-Laying","Area Control"]},
+  {name:"7 Wonders", players:[3,7], time:30, weight:2.3, age:10, year:2010, rating:7.7, cats:["Strategy"], mechs:["Drafting","Set Collection"]},
+  {name:"Wingspan", players:[1,5], time:60, weight:2.4, age:10, year:2019, rating:8.0, cats:["Strategy","Family"], mechs:["Engine Building","Set Collection"]},
+  {name:"Terraforming Mars", players:[1,5], time:120, weight:3.2, age:12, year:2016, rating:8.4, cats:["Strategy"], mechs:["Engine Building","Drafting","Tile-Laying"]},
+  {name:"Gloomhaven", players:[1,4], time:120, weight:3.9, age:14, year:2017, rating:8.6, cats:["Cooperative","Strategy"], mechs:["Campaign","Hand Management"]},
+  {name:"Azul", players:[2,4], time:40, weight:1.8, age:8, year:2017, rating:7.8, cats:["Abstract","Family"], mechs:["Tile-Laying","Drafting","Pattern Building"]},
+  {name:"Codenames", players:[2,8], time:15, weight:1.3, age:14, year:2015, rating:7.6, cats:["Party","Deduction"], mechs:["Word Game","Team-Based"]},
+  {name:"Dominion", players:[2,4], time:30, weight:2.4, age:13, year:2008, rating:7.6, cats:["Strategy"], mechs:["Deck-Building"]},
+  {name:"Splendor", players:[2,4], time:30, weight:1.8, age:10, year:2014, rating:7.4, cats:["Family","Strategy"], mechs:["Engine Building","Set Collection"]},
+  {name:"Scythe", players:[1,5], time:115, weight:3.4, age:14, year:2016, rating:8.2, cats:["Strategy"], mechs:["Area Control","Engine Building"]},
+  {name:"Root", players:[2,4], time:90, weight:3.6, age:10, year:2018, rating:8.0, cats:["Strategy"], mechs:["Area Control","Asymmetric"]},
+  {name:"Spirit Island", players:[1,4], time:120, weight:4.0, age:13, year:2017, rating:8.3, cats:["Cooperative","Strategy"], mechs:["Area Control","Hand Management"]},
+  {name:"Everdell", players:[1,4], time:80, weight:2.8, age:13, year:2018, rating:8.0, cats:["Strategy","Family"], mechs:["Worker Placement","Engine Building"]},
+  {name:"Brass: Birmingham", players:[2,4], time:120, weight:3.9, age:14, year:2018, rating:8.6, cats:["Strategy"], mechs:["Network Building","Hand Management"]},
+  {name:"Dixit", players:[3,6], time:30, weight:1.2, age:8, year:2008, rating:7.3, cats:["Party"], mechs:["Storytelling","Voting"]},
+  {name:"The Crew", players:[2,5], time:20, weight:2.0, age:10, year:2019, rating:7.7, cats:["Cooperative"], mechs:["Trick-Taking"]},
+  {name:"Betrayal at House on the Hill", players:[3,6], time:60, weight:2.4, age:12, year:2004, rating:6.9, cats:["Horror","Cooperative"], mechs:["Modular Board","Storytelling"]},
+  {name:"Cascadia", players:[1,4], time:45, weight:1.8, age:10, year:2021, rating:7.9, cats:["Family","Abstract"], mechs:["Tile-Laying","Drafting"]},
+  {name:"Lost Ruins of Arnak", players:[1,4], time:120, weight:2.9, age:12, year:2020, rating:8.0, cats:["Strategy"], mechs:["Deck-Building","Worker Placement"]},
+  {name:"Blood Rage", players:[2,4], time:90, weight:2.9, age:14, year:2015, rating:7.9, cats:["Strategy"], mechs:["Drafting","Area Control"]},
+  {name:"Twilight Imperium", players:[3,6], time:480, weight:4.3, age:14, year:2017, rating:8.6, cats:["Strategy"], mechs:["Area Control","Negotiation"]},
+  {name:"Sushi Go Party!", players:[2,8], time:20, weight:1.2, age:8, year:2013, rating:7.0, cats:["Family","Party"], mechs:["Drafting","Set Collection"]},
+  {name:"Patchwork", players:[2,2], time:30, weight:1.6, age:8, year:2014, rating:7.5, cats:["Abstract","Family"], mechs:["Tile-Laying","Puzzle"]},
+  {name:"Camel Up", players:[2,8], time:40, weight:1.5, age:8, year:2014, rating:7.0, cats:["Family","Party"], mechs:["Betting","Push-Your-Luck"]},
+  {name:"Machi Koro", players:[2,4], time:30, weight:1.5, age:10, year:2015, rating:6.7, cats:["Family"], mechs:["Dice Rolling","Engine Building"]},
+  {name:"Concordia", players:[2,5], time:100, weight:3.0, age:13, year:2013, rating:8.1, cats:["Strategy"], mechs:["Deck-Building","Network Building"]},
+  {name:"Ark Nova", players:[1,4], time:150, weight:3.7, age:14, year:2021, rating:8.5, cats:["Strategy"], mechs:["Engine Building","Card Play"]},
+];
+
+const weightClass = w => w < 2.0 ? "light" : w <= 3.0 ? "medium" : "heavy";
+const weightLabel = w => weightClass(w).replace(/^./, c => c.toUpperCase());
+const timeLabel = t => t <= 30 ? "Quick" : t <= 60 ? "Medium" : t <= 120 ? "Long" : "Epic";
+
+// ----- filter state -----
+const state = {
+  q: "", players: null, time: new Set(), weight: new Set(),
+  age: 6, year: 1995, rating: 6.5, category: new Set(), mechanic: new Set(),
+  sort: "rating"
+};
+
+// ----- build filter controls -----
+const el = id => document.getElementById(id);
+
+function buildChips(containerId, values, stateKey, extraClass) {
+  const c = el(containerId);
+  values.forEach(v => {
+    const b = document.createElement("button");
+    b.className = "chip" + (extraClass ? " " + extraClass + v.toLowerCase() : "");
+    b.type = "button";
+    b.textContent = v;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => {
+      const on = b.getAttribute("aria-pressed") === "true";
+      b.setAttribute("aria-pressed", String(!on));
+      if (on) state[stateKey].delete(v); else state[stateKey].add(v);
+      render();
+    });
+    c.appendChild(b);
+  });
+}
+
+// player chips are single-select-ish (a target count)
+(function buildPlayers(){
+  const c = el("players");
+  [["Any",null],["1",1],["2",2],["3",3],["4",4],["5",5],["6+",6]].forEach(([label,val]) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", val === null ? "true" : "false");
+    b.addEventListener("click", () => {
+      [...c.children].forEach(x => x.setAttribute("aria-pressed","false"));
+      b.setAttribute("aria-pressed","true");
+      state.players = val;
+      el("playersVal").textContent = val === null ? "Any" : (val === 6 ? "6+ players" : val + (val === 1 ? " player" : " players"));
+      render();
+    });
+    c.appendChild(b);
+  });
+})();
+
+buildChips("time", ["Quick","Medium","Long","Epic"], "time");
+buildChips("weight", ["Light","Medium","Heavy"], "weight", "w-");
+
+const allCats = [...new Set(GAMES.flatMap(g => g.cats))].sort();
+const allMechs = [...new Set(GAMES.flatMap(g => g.mechs))].sort();
+buildChips("category", allCats, "category");
+buildChips("mechanic", allMechs, "mechanic");
+
+// ----- sliders -----
+el("age").addEventListener("input", e => {
+  state.age = +e.target.value;
+  el("ageVal").textContent = state.age === 6 ? "Any" : state.age + " & under";
+  render();
+});
+el("year").addEventListener("input", e => {
+  state.year = +e.target.value;
+  el("yearVal").textContent = state.year === 1995 ? "Any" : state.year + " +";
+  render();
+});
+el("rating").addEventListener("input", e => {
+  state.rating = +e.target.value;
+  el("ratingVal").textContent = state.rating <= 6.5 ? "Any" : state.rating.toFixed(1) + " +";
+  render();
+});
+el("q").addEventListener("input", e => { state.q = e.target.value.toLowerCase().trim(); render(); });
+el("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+
+// ----- filtering -----
+function matches(g) {
+  if (state.q) {
+    const hay = (g.name + " " + g.cats.join(" ") + " " + g.mechs.join(" ")).toLowerCase();
+    if (!hay.includes(state.q)) return false;
+  }
+  if (state.players !== null) {
+    if (state.players === 6) { if (g.players[1] < 6) return false; }
+    else if (!(g.players[0] <= state.players && state.players <= g.players[1])) return false;
+  }
+  if (state.time.size && !state.time.has(timeLabel(g.time))) return false;
+  if (state.weight.size && !state.weight.has(weightLabel(g.weight))) return false;
+  if (state.age > 6 && g.age > state.age) return false;
+  if (state.year > 1995 && g.year < state.year) return false;
+  if (state.rating > 6.5 && g.rating < state.rating) return false;
+  if (state.category.size && !g.cats.some(c => state.category.has(c))) return false;
+  if (state.mechanic.size && !g.mechs.some(m => state.mechanic.has(m))) return false;
+  return true;
+}
+
+function sortGames(list) {
+  const s = state.sort;
+  const by = {
+    "rating":    (a,b) => b.rating - a.rating,
+    "name":      (a,b) => a.name.localeCompare(b.name),
+    "year-new":  (a,b) => b.year - a.year,
+    "year-old":  (a,b) => a.year - b.year,
+    "time-asc":  (a,b) => a.time - b.time,
+    "weight-asc":(a,b) => a.weight - b.weight,
+  }[s];
+  return [...list].sort(by);
+}
+
+// ----- active tag pills -----
+function activeTags() {
+  const tags = [];
+  if (state.players !== null) tags.push({label: (state.players === 6 ? "6+" : state.players) + "p", clear: () => { state.players = null; el("players").children[0].click(); }});
+  state.time.forEach(t => tags.push({label: t, clear: () => toggleChip("time", t, "time")}));
+  state.weight.forEach(w => tags.push({label: w, clear: () => toggleChip("weight", w, "weight")}));
+  state.category.forEach(c => tags.push({label: c, clear: () => toggleChip("category", c, "category")}));
+  state.mechanic.forEach(m => tags.push({label: m, clear: () => toggleChip("mechanic", m, "mechanic")}));
+  if (state.age > 6) tags.push({label: "≤" + state.age + "yr", clear: () => { el("age").value = 6; el("age").dispatchEvent(new Event("input")); }});
+  if (state.year > 1995) tags.push({label: state.year + "+", clear: () => { el("year").value = 1995; el("year").dispatchEvent(new Event("input")); }});
+  if (state.rating > 6.5) tags.push({label: state.rating.toFixed(1) + "★+", clear: () => { el("rating").value = 6.5; el("rating").dispatchEvent(new Event("input")); }});
+  return tags;
+}
+function toggleChip(containerId, value, key) {
+  const btn = [...el(containerId).children].find(b => b.textContent === value);
+  if (btn) btn.click();
+}
+
+// ----- render -----
+function render() {
+  const filtered = sortGames(GAMES.filter(matches));
+  el("shown").textContent = filtered.length;
+
+  // active tags
+  const at = el("activeTags");
+  at.innerHTML = "";
+  activeTags().forEach(t => {
+    const pill = document.createElement("button");
+    pill.className = "tag";
+    pill.innerHTML = t.label + " <span>&times;</span>";
+    pill.addEventListener("click", t.clear);
+    at.appendChild(pill);
+  });
+
+  const grid = el("grid");
+  grid.innerHTML = "";
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty"><div class="big">Nothing on the shelf</div>Loosen a filter or two — that combination came up empty.</div>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  filtered.forEach(g => {
+    const wc = weightClass(g.weight);
+    const stars = "★".repeat(Math.round(g.rating / 2)) + "☆".repeat(5 - Math.round(g.rating / 2));
+    const players = g.players[0] === g.players[1] ? g.players[0] : g.players[0] + "–" + g.players[1];
+    const card = document.createElement("article");
+    card.className = "game";
+    card.innerHTML = `
+      <div class="game-top">
+        <h3>${g.name}</h3>
+        <span class="year">${g.year}</span>
+      </div>
+      <div class="rating"><b>${g.rating.toFixed(1)}</b><small>/10</small><span class="stars">${stars}</span></div>
+      <span class="weight-pill w-${wc}"><span class="dot"></span>${weightLabel(g.weight)}</span>
+      <div class="specs">
+        <div class="spec"><span class="k">Players</span><span class="v">${players}</span></div>
+        <div class="spec"><span class="k">Play time</span><span class="v">${g.time} min</span></div>
+        <div class="spec"><span class="k">Ages</span><span class="v">${g.age}+</span></div>
+        <div class="spec"><span class="k">Weight</span><span class="v">${g.weight.toFixed(1)}/5</span></div>
+      </div>
+      <div class="cats">${[...g.cats, ...g.mechs].map(c => `<span class="cat">${c}</span>`).join("")}</div>
+    `;
+    frag.appendChild(card);
+  });
+  grid.appendChild(frag);
+}
+
+// ----- reset -----
+el("reset").addEventListener("click", () => {
+  state.q = ""; state.players = null; state.time.clear(); state.weight.clear();
+  state.age = 6; state.year = 1995; state.rating = 6.5; state.category.clear(); state.mechanic.clear();
+  el("q").value = "";
+  ["age","year","rating"].forEach(id => { el(id).value = el(id).min; });
+  el("ageVal").textContent = "Any"; el("yearVal").textContent = "Any"; el("ratingVal").textContent = "Any";
+  el("playersVal").textContent = "Any";
+  document.querySelectorAll('.chip[aria-pressed="true"]').forEach(b => b.setAttribute("aria-pressed","false"));
+  el("players").children[0].setAttribute("aria-pressed","true");
+  render();
+});
+
+// ----- theme toggle -----
+el("themeToggle").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const next = cur === "dark" ? "light" : cur === "light" ? "dark"
+    : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark");
+  document.documentElement.setAttribute("data-theme", next);
+});
+
+render();
+</script>
